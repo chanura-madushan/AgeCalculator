@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Age Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f0e8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      color: #1a1a1a;
+      margin-bottom: 0.25rem;
+    }
+
+    .sub {
+      color: #999;
+      font-size: 0.85rem;
+      margin-bottom: 2rem;
+      font-weight: 300;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 2px solid #e8e3da;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: #1a1a1a;
+      background: #faf8f4;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 1.25rem;
+    }
+
+    input[type="date"]:focus { border-color: #c0392b; }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      background: #c0392b;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: #a93226; }
+
+    .result {
+      margin-top: 1.75rem;
+      display: none;
+    }
+
+    .result.show { display: block; }
+
+    .big-age {
+      font-family: 'DM Serif Display', serif;
+      font-size: 4.5rem;
+      color: #c0392b;
+      line-height: 1;
+    }
+
+    .big-age span {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      color: #888;
+      font-weight: 300;
+      margin-left: 4px;
+    }
+
+    .details {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .detail-box {
+      flex: 1;
+      background: #faf8f4;
+      border-radius: 10px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    .detail-box .num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: #1a1a1a;
+    }
+
+    .detail-box .lbl {
+      font-size: 0.7rem;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .next-bday {
+      margin-top: 1rem;
+      background: #fff8f0;
+      border-left: 3px solid #f0a500;
+      border-radius: 0 8px 8px 0;
+      padding: 0.6rem 0.9rem;
+      font-size: 0.85rem;
+      color: #7a5c00;
+    }
+
+    #error {
+      color: #c0392b;
+      font-size: 0.82rem;
+      margin-top: 0.4rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>How old<br>are you?</h1>
+    <p class="sub">Enter your date of birth below</p>
+
+    <label for="dob">Date of birth</label>
+    <input type="date" id="dob">
+    <p id="error">Please enter a valid past date.</p>
+
+    <button onclick="calculate()">Calculate Age</button>
+
+    <div class="result" id="result">
+      <div class="big-age" id="years">— <span>years old</span></div>
+      <div class="details">
+        <div class="detail-box">
+          <div class="num" id="months">—</div>
+          <div class="lbl">Months</div>
+        </div>
+        <div class="detail-box">
+          <div class="num" id="weeks">—</div>
+          <div class="lbl">Weeks</div>
+        </div>
+        <div class="detail-box">
+          <div class="num" id="days">—</div>
+          <div class="lbl">Days</div>
+        </div>
+      </div>
+      <div class="next-bday" id="next-bday"></div>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const input = document.getElementById('dob').value;
+      const err   = document.getElementById('error');
+      const res   = document.getElementById('result');
+
+      if (!input) { err.style.display = 'block'; res.classList.remove('show'); return; }
+
+      const dob  = new Date(input);
+      const now  = new Date();
+
+      if (dob >= now) { err.style.display = 'block'; res.classList.remove('show'); return; }
+      err.style.display = 'none';
+
+      // Years, months, days
+      let y = now.getFullYear() - dob.getFullYear();
+      let m = now.getMonth()    - dob.getMonth();
+      let d = now.getDate()     - dob.getDate();
+
+      if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (m < 0) { y--; m += 12; }
+
+      const totalDays  = Math.floor((now - dob) / 86400000);
+      const totalWeeks = Math.floor(totalDays / 7);
+      const totalMonths = y * 12 + m;
+
+      document.getElementById('years').innerHTML  = `${y} <span>years old</span>`;
+      document.getElementById('months').textContent = totalMonths;
+      document.getElementById('weeks').textContent  = totalWeeks.toLocaleString();
+      document.getElementById('days').textContent   = totalDays.toLocaleString();
+
+      // Next birthday
+      let next = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+      if (next <= now) next.setFullYear(now.getFullYear() + 1);
+      const daysLeft = Math.ceil((next - now) / 86400000);
+      const nextLbl  = daysLeft === 1 ? 'Tomorrow! 🎉' : `in ${daysLeft} days 🎂`;
+      document.getElementById('next-bday').textContent = `Next birthday ${nextLbl}`;
+
+      res.classList.add('show');
+    }
+
+    // Allow Enter key
+    document.getElementById('dob').addEventListener('keydown', e => {
+      if (e.key === 'Enter') calculate();
+    });
+  </script>
+</body>
+</html>
